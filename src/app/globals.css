@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/*
+ * Identidade visual (base: Metodista Livre)
+ * Cores da logo: marinho #19325C, azul #4F86B5, chama #F77B30.
+ * Fontes livres: Montserrat (interface) e Playfair Display (títulos). As fontes pagas da igreja não entram no repo público.
+ * Use SEMPRE estes tokens (bg-marinho, text-chama, font-titulo…), nunca cores soltas.
+ */
+@theme {
+  --color-marinho: #19325c;
+  --color-marinho-2: #24406f;
+  --color-azul: #4f86b5;
+  --color-azul-600: #3e6f9c;
+  --color-azul-50: #edf3f9;
+  --color-azul-100: #d7e5f2;
+  --color-chama: #f77b30;
+  --color-chama-600: #d9601a;
+  --color-chama-50: #fef1e7;
+  --color-fundo: #f5f3ee;
+  --color-fundo-2: #fbfaf7;
+  --color-superficie: #ffffff;
+  --color-linha: #e4e1d9;
+  --color-linha-2: #efede7;
+  --color-tinta: #19325c;
+  --color-suave: #5e6c80;
+  --color-apagado: #8a95a5;
+  --color-ok: #2f8f6b;
+  --color-ok-50: #e7f4ee;
+  --color-perigo: #c2410c;
+  --color-whatsapp: #1fa855;
+
+  --font-sans: var(--font-texto), "Avenir Next", system-ui, sans-serif;
+  --font-titulo: var(--font-titulos), Georgia, serif;
+
+  --radius-campo: 12px;
+  --radius-cartao: 22px;
+
+  --shadow-cartao: 0 1px 2px rgb(25 50 92 / 0.06), 0 6px 20px rgb(25 50 92 / 0.06);
+  --shadow-folha: 0 20px 60px rgb(25 50 92 / 0.22);
+
+  --animate-subir: subir 0.22s ease;
+  --animate-deslizar: deslizar 0.22s ease;
+
+  @keyframes subir {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes deslizar {
+    from { transform: translateX(24px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-fundo text-tinta font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  /* Nunca abaixo de 16px em campos: evita o zoom automático do iPhone */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-azul-100);
+    outline-offset: 2px;
+  }
+}
+
+@utility pb-seguro {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
