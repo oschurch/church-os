@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Menu } from "@/components/app/menu";
+import { Menu, MenuSemDestaque } from "@/components/app/menu";
 import { Avatar, Carregando } from "@/components/ui";
 import { exigirIgreja } from "@/lib/auth/sessao";
+import { NOME_PAPEL } from "@/server/permissoes";
 
 /**
  * Estrutura do app logado.
@@ -18,7 +19,9 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
         <Link href="/inicio" className="hidden px-2 lg:block">
           <Image src="/marca/metodista-livre.png" alt="Início" width={150} height={53} priority />
         </Link>
-        <Menu mostrarConfig />
+        <Suspense fallback={<MenuSemDestaque mostrarConfig />}>
+          <Menu mostrarConfig />
+        </Suspense>
         <div className="mt-auto hidden lg:block">
           <Suspense fallback={null}>
             <RodapeUsuario />
@@ -60,7 +63,7 @@ async function RodapeUsuario() {
         <span className="min-w-0">
           <strong className="block truncate text-sm">{ctx.usuario.nome}</strong>
           <small className="block truncate text-xs text-apagado">
-            {ctx.papel === "pastor" ? "Pastor" : "Equipe"} · {igreja.nome}
+            {NOME_PAPEL[ctx.papel]} · {igreja.nome}
           </small>
         </span>
       </Link>

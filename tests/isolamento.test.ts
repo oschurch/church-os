@@ -80,7 +80,7 @@ descrever("isolamento entre igrejas", () => {
     const igreja = await servicos.criarIgreja(dono, { nome: "Igreja D" });
     const membro = { id: randomUUID(), email: "equipe@teste.com", nome: "Equipe" };
     await expect(
-      servicos.convidarParaEquipe({ usuario: membro, igrejaId: igreja.id, papel: "equipe" }, "x@teste.com", "equipe"),
+      servicos.convidarParaEquipe({ usuario: membro, igrejaId: igreja.id, papel: "lider" }, "x@teste.com", "lider"),
     ).rejects.toThrow(/Só o pastor/);
   });
 });

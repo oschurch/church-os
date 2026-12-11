@@ -70,6 +70,24 @@ src/
 - hml (branch git `develop`) e produção (`main`) migram sozinhos no build da Vercel (`scripts/migrar-se-preciso.mjs`).
 - Tabelas do login ficam em `neon_auth` (gerenciado). Não crie chave estrangeira para lá.
 
+## Papéis e cargos
+
+São coisas diferentes:
+
+- **Papel** (`papel_equipe`) diz o que a pessoa pode fazer no sistema. São 5: `pastor`, `ministerio` (candidato ao ministério e diácono), `lider`, `administrativo` (delegado, diretor de patrimônio) e `tesouraria`. A tabela de permissões fica em `src/server/permissoes.ts`: use sempre `pode()` ou `exigir()`, nunca compare o papel na mão.
+- **Cargo** (`cargos` + `pessoa_cargos`) é a função da pessoa na igreja, cadastrada na ficha. Cada igreja nasce com os cargos padrão de `src/server/cargos-padrao.ts`, e o pastor pode criar outros. O `papel_sugerido` do cargo só serve de sugestão na hora de convidar, não dá acesso sozinho.
+- A tesouraria não vê quem não veio nem faz chamada. Hoje ela só vê as pessoas; o módulo financeiro vem depois.
+
+## Scripts de dados
+
+- `pnpm membros:importar --igreja "<nome ou id>" --arquivo membros.xlsx [--situacao membro] [--confirmar]`: coloca pessoas na igreja a partir de uma planilha (xlsx ou csv). Sem `--confirmar`, só mostra a prévia. Pula duplicados (nome sem acento ou WhatsApp). Colunas aceitas: veja `public/modelo-importacao-pessoas.csv`. A coluna `cargos` aceita vários, separados por `;`.
+- `pnpm demo:popular --igreja "<nome>" --confirmar`: só em igreja vazia. Cria 40 pessoas fictícias e 10 domingos de chamada, para demonstração e teste de tela.
+- Os dois usam o `DATABASE_URL` do `.env.local`. **Planilha com dados reais de igreja nunca entra no repositório.**
+
+## Teste de tela logado (só desenvolvimento)
+
+Com `NODE_ENV=development` e as variáveis `AUTH_TESTE_ID`, `AUTH_TESTE_EMAIL` e `AUTH_TESTE_NOME`, o app entra como esse usuário sem passar pelo Neon Auth. Serve para Playwright e fotos de tela contra um Postgres local. Nunca vale em produção (o código checa o `NODE_ENV`).
+
 ## Comandos
 ```
 pnpm dev            # http://localhost:3000

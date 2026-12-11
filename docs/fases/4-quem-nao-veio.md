@@ -1,4 +1,6 @@
-# Fase 4 — Quem não veio
+# Fase 4 — Quem não veio ✅
+
+**Status:** feito em 11/12/2026 (enviado para `develop`, conferir em hml).
 
 **Objetivo:** o pastor vê alguém faltando que ele não tinha percebido.
 

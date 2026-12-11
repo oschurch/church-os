@@ -22,10 +22,20 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { PAPEIS } from "../permissoes";
 
 const criadoEm = () => timestamp("criado_em", { withTimezone: true }).notNull().defaultNow();
 
-export const papelEquipe = pgEnum("papel_equipe", ["pastor", "equipe"]);
+/**
+ * Papel de acesso no sistema (o que a pessoa pode fazer), diferente do cargo na igreja.
+ * - pastor: tudo
+ * - ministerio: candidato ao ministério e diácono, logo abaixo do pastor (pastoreio)
+ * - lider: líderes em geral (jovens, louvor, ecônomos…)
+ * - administrativo: delegado, diretor de patrimônio
+ * - tesouraria: tesoureiro(a)
+ * Permissões em src/server/permissoes.ts.
+ */
+export const papelEquipe = pgEnum("papel_equipe", PAPEIS);
 export const situacaoPessoa = pgEnum("situacao_pessoa", ["visitante", "frequentador", "membro"]);
 export const statusEncontro = pgEnum("status_encontro", ["aberta", "fechada", "nao_feita"]);
 
@@ -128,6 +138,46 @@ export const pessoas = pgTable(
   (t) => [index("pessoas_igreja_idx").on(t.igrejaId), index("pessoas_familia_idx").on(t.familiaId)],
 );
 
+/**
+ * Cargos e funções na igreja (pastor, presbítero, diácono, ecônomo, líder de louvor…).
+ * Cada igreja tem a sua lista; começa com uma lista padrão e o pastor ajusta.
+ * Cargo é diferente de papel no sistema (equipe.papel): cargo descreve a pessoa na igreja.
+ */
+export const cargos = pgTable(
+  "cargos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    igrejaId: uuid("igreja_id")
+      .notNull()
+      .references(() => igrejas.id, { onDelete: "cascade" }),
+    nome: text("nome").notNull(),
+    // Papel de acesso sugerido ao convidar alguém com este cargo
+    papelSugerido: papelEquipe("papel_sugerido"),
+    ordem: smallint("ordem").notNull().default(100),
+    ativo: boolean("ativo").notNull().default(true),
+    criadoEm: criadoEm(),
+  },
+  (t) => [uniqueIndex("cargos_igreja_nome_idx").on(t.igrejaId, t.nome)],
+);
+
+export const pessoaCargos = pgTable(
+  "pessoa_cargos",
+  {
+    pessoaId: uuid("pessoa_id")
+      .notNull()
+      .references(() => pessoas.id, { onDelete: "cascade" }),
+    cargoId: uuid("cargo_id")
+      .notNull()
+      .references(() => cargos.id, { onDelete: "cascade" }),
+    igrejaId: uuid("igreja_id")
+      .notNull()
+      .references(() => igrejas.id, { onDelete: "cascade" }),
+    desde: date("desde"),
+    criadoEm: criadoEm(),
+  },
+  (t) => [primaryKey({ columns: [t.pessoaId, t.cargoId] }), index("pessoa_cargos_igreja_idx").on(t.igrejaId)],
+);
+
 export const historicoSituacao = pgTable("historico_situacao", {
   id: uuid("id").primaryKey().defaultRandom(),
   igrejaId: uuid("igreja_id")
@@ -170,6 +220,8 @@ export const encontros = pgTable(
     data: date("data").notNull(),
     status: statusEncontro("status").notNull().default("aberta"),
     totalContado: integer("total_contado"),
+    // Última marcação feita por alguém (não conta a pré-marcação automática)
+    ultimaMarcacaoEm: timestamp("ultima_marcacao_em", { withTimezone: true }),
     fechadaPor: uuid("fechada_por"),
     fechadaEm: timestamp("fechada_em", { withTimezone: true }),
     criadoEm: criadoEm(),

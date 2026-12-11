@@ -3,6 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "./db";
 import { convites, equipe, igrejas, pessoas, tiposEncontro } from "./db/schema";
 import type { ContextoIgreja, Usuario } from "./contexto";
+import { criarCargosPadrao } from "./cargos";
 
 /** Igrejas em que o usuário está na equipe, com o papel. */
 export async function igrejasDoUsuario(usuarioId: string) {
@@ -63,6 +64,7 @@ export async function criarIgreja(
       diaSemana: 0,
       horario: dados.horarioDomingo || "18:00",
     });
+    await criarCargosPadrao(tx, igreja.id);
     return igreja;
   });
 }

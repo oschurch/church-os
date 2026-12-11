@@ -4,17 +4,21 @@ import { useActionState } from "react";
 import { convidar, criarIgrejaEConvidar, novoConvitePastor, type EstadoConvite } from "@/app/acoes/equipe";
 import { Aviso, Botao, Campo, Selecao } from "@/components/ui";
 import { LinkConvite } from "./link-convite";
+import { NOME_PAPEL, PAPEIS } from "@/server/permissoes";
 
 export function FormConvidarEquipe() {
   const [estado, acao, pendente] = useActionState<EstadoConvite, FormData>(convidar, null);
   return (
     <form action={acao} noValidate>
       {estado?.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}
-      <div className="grid gap-x-3 sm:grid-cols-[1fr_180px]">
+      <div className="grid gap-x-3 sm:grid-cols-[1fr_200px]">
         <Campo id="email" name="email" type="email" rotulo="E-mail da pessoa" inputMode="email" required />
-        <Selecao id="papel" name="papel" rotulo="Entra como" defaultValue="equipe">
-          <option value="equipe">Equipe</option>
-          <option value="pastor">Pastor</option>
+        <Selecao id="papel" name="papel" rotulo="Acesso" defaultValue="lider">
+          {PAPEIS.map((p) => (
+            <option key={p} value={p}>
+              {NOME_PAPEL[p]}
+            </option>
+          ))}
         </Selecao>
       </div>
       <Botao variante="primario" disabled={pendente} className="mb-4 w-full sm:w-auto">

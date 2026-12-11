@@ -18,6 +18,10 @@ describe("tinha o hábito de vir", () => {
   it("quem vem às vezes não conta como hábito", () => {
     expect(tinhaHabito([V, F, F, V, F, F, F, F, F], "frequentador")).toBe(false);
   });
+  it("funciona já nas primeiras semanas (proporcional)", () => {
+    expect(tinhaHabito([V, V, V, F, F], "membro")).toBe(true);
+    expect(tinhaHabito([V, F], "membro")).toBe(false); // 1 presença só não é hábito
+  });
   it("visitante nunca conta", () => {
     expect(tinhaHabito([V, V, V, V, V, V, F], "visitante")).toBe(false);
   });

@@ -14,7 +14,18 @@ import { normalizarEmail } from "@/server/seguranca/token";
 
 export const COOKIE_IGREJA = "igreja_ativa";
 
+/**
+ * Atalho SÓ para desenvolvimento local e testes de tela (Playwright) sem o Neon Auth:
+ * vale apenas com NODE_ENV=development E as variáveis AUTH_TESTE_*. Nunca existe em produção.
+ */
+function usuarioDeTeste(): Usuario | null {
+  if (process.env.NODE_ENV !== "development" || !process.env.AUTH_TESTE_EMAIL || !process.env.AUTH_TESTE_ID) return null;
+  return { id: process.env.AUTH_TESTE_ID, email: process.env.AUTH_TESTE_EMAIL, nome: process.env.AUTH_TESTE_NOME ?? "Teste" };
+}
+
 export const obterUsuario = cache(async (): Promise<Usuario | null> => {
+  const teste = usuarioDeTeste();
+  if (teste) return teste;
   const { data } = await auth.getSession();
   const u = data?.user;
   if (!u) return null;
@@ -58,3 +69,17 @@ export const exigirIgreja = cache(async () => {
   const ctx: ContextoIgreja = { usuario, igrejaId: ativa.id, papel: ativa.papel };
   return { ctx, igreja: ativa, igrejas: lista, dono: ehDono(usuario) };
 });
+
+/**
+ * Versão sem redirecionamento (para rotas de API): devolve o contexto ou null.
+ */
+export async function contextoOuNulo() {
+  const usuario = await obterUsuario();
+  if (!usuario) return null;
+  const lista = await igrejasDoUsuario(usuario.id);
+  if (!lista.length) return null;
+  const preferida = (await cookies()).get(COOKIE_IGREJA)?.value;
+  const ativa = lista.find((i) => i.id === preferida) ?? lista[0];
+  const ctx: ContextoIgreja = { usuario, igrejaId: ativa.id, papel: ativa.papel };
+  return { ctx, igreja: ativa };
+}

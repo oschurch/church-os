@@ -1,4 +1,6 @@
-# Fase 3 — Chamada
+# Fase 3 — Chamada ✅
+
+**Status:** feito em 11/12/2026 (enviado para `develop`, conferir em hml).
 
 **Objetivo:** chamada de 80 pessoas feita no celular em menos de 3 minutos, mesmo com internet ruim e com duas pessoas marcando ao mesmo tempo.
 

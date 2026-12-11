@@ -1,3 +1,5 @@
+import type { Papel } from "./permissoes";
+
 /**
  * Contexto de quem está agindo. A camada `server/` nunca lê cookie nem sessão:
  * quem chama (Server Action hoje, API amanhã) resolve a sessão e passa este contexto.
@@ -12,7 +14,7 @@ export type Usuario = {
 export type ContextoIgreja = {
   usuario: Usuario;
   igrejaId: string;
-  papel: "pastor" | "equipe";
+  papel: Papel;
 };
 
 export class ErroDeNegocio extends Error {

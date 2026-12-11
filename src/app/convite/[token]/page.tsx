@@ -8,10 +8,10 @@ import { sair } from "@/app/acoes/auth";
 import { obterUsuario } from "@/lib/auth/sessao";
 import { loginGoogleLigado } from "@/lib/config";
 import { lerConvite } from "@/server/convites";
+import { NOME_PAPEL } from "@/server/permissoes";
 
 export const metadata: Metadata = { title: "Convite" };
 
-const NOME_PAPEL = { pastor: "pastor", equipe: "equipe" } as const;
 
 export default function PaginaConvite({ params }: { params: Promise<{ token: string }> }) {
   return (
@@ -47,7 +47,7 @@ async function Convite({ params }: { params: Promise<{ token: string }> }) {
         {convite.igrejaNome}
       </Titulo>
       <p className="mb-7 text-suave">
-        Para entrar como <b className="text-marinho">{NOME_PAPEL[convite.papel]}</b>. O convite vale até{" "}
+        Para entrar como <b className="text-marinho">{NOME_PAPEL[convite.papel].toLowerCase()}</b>. O convite vale até{" "}
         {convite.expiraEm.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.
       </p>
     </>

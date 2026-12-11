@@ -16,17 +16,19 @@ export function sequenciaDeFaltas(historico: boolean[]): number {
 }
 
 /**
- * Tinha o hábito de vir: pelo menos `minimo` presenças nos `janela` encontros
- * anteriores à sequência atual de faltas. Visitante nunca conta.
+ * Tinha o hábito de vir: veio em mais da metade dos encontros anteriores à sequência
+ * atual de faltas (olhando os últimos `janela`), com mínimo de 2 e máximo de 4 presenças.
+ * Proporcional para funcionar já nas primeiras semanas de uso. Visitante nunca conta.
  */
 export function tinhaHabito(
   historico: boolean[],
   situacao: "visitante" | "frequentador" | "membro",
-  { janela = 8, minimo = 4 } = {},
+  { janela = 8 } = {},
 ): boolean {
   if (situacao === "visitante") return false;
   const faltas = sequenciaDeFaltas(historico);
   const antes = historico.slice(0, historico.length - faltas).slice(-janela);
+  const minimo = Math.max(2, Math.min(4, Math.floor(antes.length / 2) + 1));
   return antes.filter(Boolean).length >= minimo;
 }
 

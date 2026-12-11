@@ -1,4 +1,6 @@
-# Fase 2 — Pessoas
+# Fase 2 — Pessoas ✅
+
+**Status:** feito em 11/12/2026 (enviado para `develop`, conferir em hml).
 
 **Objetivo:** o pastor coloca a igreja inteira no sistema numa sessão só, e tira tudo de volta quando quiser.
 

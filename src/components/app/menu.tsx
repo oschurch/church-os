@@ -13,13 +13,21 @@ const itens = [
 
 /** Menu lateral no computador e barra inferior no celular (o mesmo componente, dois layouts). */
 export function Menu({ mostrarConfig }: { mostrarConfig: boolean }) {
-  const caminho = usePathname();
+  return <ListaMenu mostrarConfig={mostrarConfig} caminho={usePathname()} />;
+}
+
+/** Versão sem rota ativa: aparece por um instante enquanto o endereço chega (rotas dinâmicas). */
+export function MenuSemDestaque({ mostrarConfig }: { mostrarConfig: boolean }) {
+  return <ListaMenu mostrarConfig={mostrarConfig} caminho="" />;
+}
+
+function ListaMenu({ mostrarConfig, caminho }: { mostrarConfig: boolean; caminho: string }) {
   const lista = mostrarConfig ? [...itens, { href: "/configuracoes", rotulo: "Configurações", curto: "Ajustes", icone: "⚙" }] : itens;
 
   return (
     <nav aria-label="Principal" className="flex w-full flex-row gap-1 lg:flex-col">
       {lista.map((item) => {
-        const ativo = caminho === item.href || caminho.startsWith(item.href + "/");
+        const ativo = !!caminho && (caminho === item.href || caminho.startsWith(item.href + "/"));
         return (
           <Link
             key={item.href}

@@ -3,11 +3,12 @@ import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { db } from "./db";
 import { convites, equipe, igrejas } from "./db/schema";
 import { ErroDeNegocio, type ContextoIgreja, type Usuario } from "./contexto";
+import { pode, type Papel } from "./permissoes";
 import { gerarToken, hashToken, normalizarEmail } from "./seguranca/token";
 
 const VALIDADE_DIAS = 7;
 
-type NovoConvite = { igrejaId: string; email: string; papel: "pastor" | "equipe"; criadoPor: string };
+type NovoConvite = { igrejaId: string; email: string; papel: Papel; criadoPor: string };
 
 async function inserirConvite(dados: NovoConvite) {
   const email = normalizarEmail(dados.email);
@@ -30,8 +31,8 @@ export async function convidarPastor(dono: Usuario, igrejaId: string, email: str
 }
 
 /** O pastor convida alguém para a equipe da igreja dele. */
-export async function convidarParaEquipe(ctx: ContextoIgreja, email: string, papel: "pastor" | "equipe") {
-  if (ctx.papel !== "pastor") throw new ErroDeNegocio("Só o pastor pode convidar.", "sem_permissao");
+export async function convidarParaEquipe(ctx: ContextoIgreja, email: string, papel: Papel) {
+  if (!pode(ctx.papel, "gerenciar_equipe")) throw new ErroDeNegocio("Só o pastor pode convidar.", "sem_permissao");
   return inserirConvite({ igrejaId: ctx.igrejaId, email, papel, criadoPor: ctx.usuario.id });
 }
 
@@ -102,7 +103,7 @@ export async function convitesPendentes(igrejaId: string) {
 }
 
 export async function revogarConvite(ctx: ContextoIgreja, conviteId: string) {
-  if (ctx.papel !== "pastor") throw new ErroDeNegocio("Só o pastor pode cancelar convites.", "sem_permissao");
+  if (!pode(ctx.papel, "gerenciar_equipe")) throw new ErroDeNegocio("Só o pastor pode cancelar convites.", "sem_permissao");
   await db
     .update(convites)
     .set({ revogadoEm: new Date() })

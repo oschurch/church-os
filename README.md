@@ -27,6 +27,17 @@ O acesso é por convite. A exceção são os donos da plataforma:
 3. No `/admin`, crie a igreja e gere o convite do pastor. Envie o link pelo WhatsApp.
 4. O pastor cria a conta pelo link e convida a equipe dele em Configurações.
 
+## Colocar os membros de uma igreja
+
+```bash
+pnpm membros:importar --igreja "Terra Preta" --arquivo membros.xlsx              # só mostra a prévia
+pnpm membros:importar --igreja "Terra Preta" --arquivo membros.xlsx --confirmar  # grava
+```
+
+Também dá para importar pela tela (Pessoas → Importar), colando uma lista ou enviando a planilha. O modelo de planilha fica em `public/modelo-importacao-pessoas.csv`.
+
+Para uma igreja de demonstração: `pnpm demo:popular --igreja "<nome>" --confirmar`.
+
 ## Ambientes
 
 | Ambiente | Git | Banco Neon | Vercel |
