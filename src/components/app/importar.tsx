@@ -126,7 +126,7 @@ export function Importar({ podeSituacao }: { podeSituacao: boolean }) {
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-[19px] font-extrabold">Prévia: {linhas.length} linhas</h2>
               <span className="text-sm text-suave">
-                {linhas.filter((l) => l.whatsapp).length} com WhatsApp · {linhas.filter((l) => l.duplicada).length} já cadastradas
+                {linhas.filter((l) => l.whatsapp).length} com WhatsApp · {linhas.filter((l) => l.duplicada).length} ficam de fora
               </span>
             </div>
             {resultado?.erro && <Aviso tipo="erro">{resultado.erro}</Aviso>}
@@ -156,7 +156,7 @@ export function Importar({ podeSituacao }: { podeSituacao: boolean }) {
                         .filter(Boolean)
                         .join(" · ") || "só o nome"}
                     </small>
-                    {l.duplicada && <small className="block text-sm font-bold text-chama-600">Já está cadastrada: fica de fora.</small>}
+                    {l.duplicada && <small className="block text-sm font-bold text-chama-600">{l.motivoDuplicada}</small>}
                     {l.avisos.map((a) => (
                       <small key={a} className="block text-sm font-bold text-chama-600">
                         {a}

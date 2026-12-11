@@ -8,6 +8,8 @@ import { Aviso, Botao, classeBotao } from "@/components/ui";
 export function GerarLinkChamada({ temLink }: { temLink: boolean }) {
   const [estado, acao, pendente] = useActionState<EstadoLink, FormData>(novoLinkChamada, null);
   const [copiado, setCopiado] = useState(false);
+  // Guarda se já existia um link antes de gerar (a página recarrega e "temLink" vira true)
+  const [jaTinhaLink] = useState(temLink);
   const texto = estado?.link
     ? `Este é o link da chamada do culto. Abra no domingo, marque quem veio e feche a chamada no fim. Não precisa de senha: ${estado.link}`
     : "";
@@ -16,7 +18,9 @@ export function GerarLinkChamada({ temLink }: { temLink: boolean }) {
       {estado?.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}
       {estado?.link ? (
         <div className="rounded-cartao border border-ok/30 bg-ok-50 p-4">
-          <Aviso tipo="ok">Link novo criado. O anterior parou de funcionar. Envie para quem faz a chamada.</Aviso>
+          <Aviso tipo="ok">
+            {jaTinhaLink ? "Link novo criado. O anterior parou de funcionar." : "Link criado."} Envie para quem faz a chamada.
+          </Aviso>
           <div className="mb-3 rounded-campo border border-linha bg-superficie px-3 py-2.5 text-sm break-all text-suave">{estado.link}</div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Botao

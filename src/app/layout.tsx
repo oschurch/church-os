@@ -40,7 +40,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`${textos.variable} ${titulos.variable}`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`${textos.variable} ${titulos.variable}`}>
       <body>{children}</body>
     </html>
   );

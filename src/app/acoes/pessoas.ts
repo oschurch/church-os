@@ -71,7 +71,7 @@ export async function alternarAtivo(form: FormData) {
 
 // ---------- Importação ----------
 
-export type LinhaPrevia = RegistroPessoa & { duplicada: boolean };
+export type LinhaPrevia = RegistroPessoa & { duplicada: boolean; motivoDuplicada?: string };
 export type EstadoPrevia = { erro?: string; linhas?: LinhaPrevia[]; origem?: string; arquivoNome?: string } | null;
 
 /** Lê a lista colada ou o arquivo e devolve a prévia (nada é gravado aqui). */
@@ -98,11 +98,19 @@ export async function previaImportacao(_: EstadoPrevia, form: FormData): Promise
   if (registros.length > 2000) return { erro: "Máximo de 2.000 pessoas por vez." };
 
   const { nomes, telefones } = await chavesExistentes(ctx);
-  return {
-    origem,
-    arquivoNome,
-    linhas: registros.map((r) => ({ ...r, duplicada: nomes.has(semAcento(r.nome)) || (!!r.whatsapp && telefones.has(r.whatsapp)) })),
-  };
+  // Também marca quem aparece duas vezes na mesma lista (fica a primeira)
+  const vistosNome = new Set<string>();
+  const vistosTelefone = new Set<string>();
+  const linhas: LinhaPrevia[] = registros.map((r) => {
+    const chave = semAcento(r.nome);
+    let motivoDuplicada: string | undefined;
+    if (nomes.has(chave) || (!!r.whatsapp && telefones.has(r.whatsapp))) motivoDuplicada = "Já está cadastrada: fica de fora.";
+    else if (vistosNome.has(chave) || (!!r.whatsapp && vistosTelefone.has(r.whatsapp))) motivoDuplicada = "Repetida nesta lista: fica só a primeira.";
+    vistosNome.add(chave);
+    if (r.whatsapp) vistosTelefone.add(r.whatsapp);
+    return { ...r, duplicada: !!motivoDuplicada, motivoDuplicada };
+  });
+  return { origem, arquivoNome, linhas };
 }
 
 export type EstadoImportacao = { erro?: string; importadas?: number; puladas?: { linha: number; nome: string; motivo: string }[] } | null;
